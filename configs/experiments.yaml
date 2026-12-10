@@ -1,0 +1,56 @@
+corpus_dir: data/corpus
+eval_dataset_path: data/eval_dataset.jsonl
+output_dir: reports
+
+experiments:
+  - experiment_name: baseline_fixed_keyword
+    description: "Baseline: fixed-size character chunks (400/50) + simple keyword overlap"
+    chunker_type: fixed
+    chunk_size: 400
+    chunk_overlap: 50
+    prepend_metadata: false
+    retriever_type: keyword
+    top_k: 5
+    k_values: [1, 3, 5]
+
+  - experiment_name: fixed_bm25
+    description: "Ablation 1: keep fixed-size chunks, upgrade retriever to Okapi BM25"
+    chunker_type: fixed
+    chunk_size: 400
+    chunk_overlap: 50
+    prepend_metadata: false
+    retriever_type: bm25
+    top_k: 5
+    k_values: [1, 3, 5]
+    retriever_params:
+      k1: 1.5
+      b: 0.75
+
+  - experiment_name: markdown_bm25
+    description: "Ablation 2: Markdown section-aware chunking with header context + Okapi BM25"
+    chunker_type: markdown_section
+    chunk_size: 500
+    chunk_overlap: 0
+    prepend_metadata: true
+    retriever_type: bm25
+    top_k: 5
+    k_values: [1, 3, 5]
+    retriever_params:
+      k1: 1.5
+      b: 0.75
+
+  - experiment_name: markdown_hybrid_rrf
+    description: "Ablation 3: Markdown section-aware chunks + Hybrid RRF (BM25 + Subword LSA Dense)"
+    chunker_type: markdown_section
+    chunk_size: 500
+    chunk_overlap: 0
+    prepend_metadata: true
+    retriever_type: hybrid
+    top_k: 5
+    k_values: [1, 3, 5]
+    retriever_params:
+      k1: 1.5
+      b: 0.75
+      n_components: 64
+      rrf_k: 60
+      weights: [1.0, 1.0]
